@@ -28,7 +28,7 @@ import type {
   Workout,
   WorkoutExercise,
 } from "@/lib/types";
-import { addWorkout, deleteWorkout, getWorkout, updateWorkout, uid } from "@/lib/storage";
+import { addExercise, addWorkout, deleteWorkout, getWorkout, updateWorkout, uid } from "@/lib/storage";
 import { useExercises, useWorkouts } from "@/lib/hooks";
 import { formatDate, formatDuration, formatSetSummary, formatWeight, SET_TYPE_SHORT, todayLocalISO } from "@/lib/format";
 import { bestAndLastForExercise } from "@/lib/stats";
@@ -452,21 +452,11 @@ export function WorkoutEditor({
 
   function createNewExercise() {
     if (!newExercise) return;
-    const created: Exercise = {
-      id: uid(),
+    // addExercise also queues the cloud upload; a local-only exercise vanished on the next sync.
+    const created = addExercise({
       name: newExercise.name.trim(),
       muscleGroup: newExercise.muscleGroup,
-      createdAt: Date.now(),
-    };
-    // add via direct storage call to avoid pulling the storage hook
-    const all = JSON.parse(
-      window.localStorage.getItem("gym.exercises.v1") ?? "[]"
-    ) as Exercise[];
-    window.localStorage.setItem(
-      "gym.exercises.v1",
-      JSON.stringify([created, ...all])
-    );
-    window.dispatchEvent(new CustomEvent("gym:data-changed"));
+    });
     addExerciseBlock(created);
     setNewExercise(null);
   }

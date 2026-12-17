@@ -19,6 +19,7 @@ import clsx from "clsx";
 import { PageShell, PageHeader } from "@/components/PageHeader";
 import { useExercises, useTemplates } from "@/lib/hooks";
 import {
+  addExercise,
   addTemplate,
   deleteTemplate,
   getTemplate,
@@ -289,20 +290,11 @@ function TemplateEditor({
 
   function createNewExercise() {
     if (!newEx) return;
-    const created: Exercise = {
-      id: uid(),
+    // addExercise also queues the cloud upload; a local-only exercise vanished on the next sync.
+    const created = addExercise({
       name: newEx.name.trim(),
       muscleGroup: newEx.muscleGroup,
-      createdAt: Date.now(),
-    };
-    const all = JSON.parse(
-      window.localStorage.getItem("gym.exercises.v1") ?? "[]"
-    ) as Exercise[];
-    window.localStorage.setItem(
-      "gym.exercises.v1",
-      JSON.stringify([created, ...all])
-    );
-    window.dispatchEvent(new CustomEvent("gym:data-changed"));
+    });
     addBlock(created);
     setNewEx(null);
   }
